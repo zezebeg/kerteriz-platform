@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kerteriz.local/contracts/generate_cover_letter.json",
+  "title": "generate_cover_letter çıktısı",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["task", "language", "body", "sources"],
+  "properties": {
+    "task": { "const": "generate_cover_letter" },
+    "language": { "$ref": "_defs.json#/$defs/lang" },
+    "body": { "type": "string", "minLength": 200, "maxLength": 4000 },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "_defs.json#/$defs/item_ref" },
+      "description": "Mektupta değinilen profil öğeleri."
+    }
+  }
+}

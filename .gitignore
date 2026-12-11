@@ -1,0 +1,32 @@
+# Sırlar — yalnızca .env.example depoya girer
+.env
+.env.*
+!.env.example
+!**/.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+build/
+dist/
+
+# Node
+node_modules/
+frontend/dist/
+
+# Supabase CLI yerel durumu
+supabase/.branches/
+supabase/.temp/
+
+
+# Editör / işletim sistemi
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+

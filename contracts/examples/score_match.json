@@ -1,0 +1,26 @@
+{
+  "task": "score_match",
+  "items": [
+    {
+      "job_ref": "J1",
+      "scores": {
+        "required_skills": 27,
+        "role": 20,
+        "seniority": 11,
+        "preferred_skills": 10,
+        "location": 10,
+        "language": 5
+      },
+      "matched_skills": [
+        "Fortigate",
+        "Linux",
+        "Python"
+      ],
+      "missing_skills": [
+        "TCP/IP"
+      ],
+      "blockers": [],
+      "reasoning": "Rol ve konum tam uyumlu; zorunlu becerilerden biri eksik."
+    }
+  ]
+}

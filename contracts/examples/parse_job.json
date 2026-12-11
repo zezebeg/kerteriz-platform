@@ -1,0 +1,24 @@
+{
+  "task": "parse_job",
+  "items": [
+    {
+      "job_ref": "J1",
+      "title": "Network Security Engineer",
+      "company": "Örnek A.Ş.",
+      "location": "İstanbul",
+      "remote_type": "hybrid",
+      "seniority": "mid",
+      "required_skills": [
+        "Fortigate",
+        "TCP/IP",
+        "Linux"
+      ],
+      "preferred_skills": [
+        "Python"
+      ],
+      "min_experience_years": 3,
+      "language": "tr",
+      "apply_email": null
+    }
+  ]
+}

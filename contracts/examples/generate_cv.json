@@ -1,0 +1,50 @@
+{
+  "task": "generate_cv",
+  "language": "en",
+  "headline": {
+    "text": "ERP & Network Specialist",
+    "sources": [
+      "P1"
+    ]
+  },
+  "summary": {
+    "text": "Coordinated POS and ERP integrations across 40+ branches.",
+    "sources": [
+      "P1"
+    ]
+  },
+  "experience": [
+    {
+      "item_ref": "P1",
+      "title": "ERP Coordinator",
+      "organization": "Example Co.",
+      "start": "2025-02",
+      "end": "2026-10",
+      "bullets": [
+        {
+          "text": "Coordinated POS–ERP integrations for 40+ branches.",
+          "sources": [
+            "P1"
+          ]
+        }
+      ]
+    }
+  ],
+  "skills": [
+    {
+      "name": "Linux",
+      "sources": [
+        "P2"
+      ]
+    }
+  ],
+  "education": [
+    {
+      "item_ref": "P3",
+      "text": "B.Sc. Computer Engineering"
+    }
+  ],
+  "certifications": [],
+  "languages": [],
+  "projects": []
+}

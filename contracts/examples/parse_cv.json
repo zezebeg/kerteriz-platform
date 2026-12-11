@@ -1,0 +1,35 @@
+{
+  "task": "parse_cv",
+  "language": "tr",
+  "full_name": "Ad Soyad",
+  "headline": "ERP Koordinatörü",
+  "summary": null,
+  "contact": {
+    "email": "ad@example.com",
+    "phone": null,
+    "location": "Ankara",
+    "links": []
+  },
+  "items": [
+    {
+      "kind": "experience",
+      "title": "ERP Koordinatörü",
+      "organization": "Örnek A.Ş.",
+      "start": "2025-02",
+      "end": null,
+      "text": "POS ve ERP entegrasyonlarının koordinasyonu.",
+      "skills": [
+        "Netsis"
+      ]
+    },
+    {
+      "kind": "skill",
+      "title": "Linux",
+      "organization": null,
+      "start": null,
+      "end": null,
+      "text": null,
+      "skills": []
+    }
+  ]
+}

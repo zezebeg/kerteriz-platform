@@ -1,0 +1,17 @@
+{
+  "task": "expand_queries",
+  "queries": [
+    {
+      "query": "DevSecOps",
+      "language": "en",
+      "type": "title",
+      "rationale": "Hedef rolün doğrudan adı."
+    },
+    {
+      "query": "Ağ Güvenliği Uzmanı",
+      "language": "tr",
+      "type": "title",
+      "rationale": "Türkçe ilanlardaki yaygın unvan."
+    }
+  ]
+}

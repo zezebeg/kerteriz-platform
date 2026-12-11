@@ -1,0 +1,12 @@
+{
+  "task": "translate_profile",
+  "target_language": "en",
+  "headline": "ERP Coordinator",
+  "summary": null,
+  "items": [
+    {
+      "item_ref": "P1",
+      "text": "Coordinated POS and ERP integrations."
+    }
+  ]
+}

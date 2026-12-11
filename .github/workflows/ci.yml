@@ -1,0 +1,168 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHON_VERSION: "3.12"
+  NODE_VERSION: "22"
+  # config.jsonc bu sürümle üretildi; birini yükseltirken diğerini de.
+  SUPABASE_CLI_VERSION: "3.5.0"
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      contracts: ${{ steps.filter.outputs.contracts }}
+      backend: ${{ steps.filter.outputs.backend }}
+      frontend: ${{ steps.filter.outputs.frontend }}
+      database: ${{ steps.filter.outputs.database }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dorny/paths-filter@v4
+        id: filter
+        with:
+          filters: |
+            ci: &ci
+              - '.github/workflows/**'
+            contracts:
+              - *ci
+              - 'contracts/**'
+              - 'ruff.toml'
+            backend:
+              - *ci
+              - 'backend/**'
+            frontend:
+              - *ci
+              - 'frontend/**'
+            database:
+              - *ci
+              - 'supabase/**'
+              - 'backend/**'
+
+
+  contracts:
+    needs: changes
+    if: needs.changes.outputs.contracts == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - run: pip install jsonschema ruff==0.17.6
+      - run: ruff check contracts
+      - run: ruff format --check contracts
+      - run: python contracts/validate_contracts.py
+
+  backend:
+    needs: changes
+    if: needs.changes.outputs.backend == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: backend/pyproject.toml
+      - run: pip install -e ".[dev]"
+      - run: ruff check .
+      - run: ruff format --check .
+      # Veritabanı testleri burada atlanır (URL yok); `database` işinde koşar.
+      - run: pytest -q
+      - run: pip-audit --skip-editable
+
+  frontend:
+    needs: changes
+    if: needs.changes.outputs.frontend == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run build
+      - run: npm audit --audit-level=high
+
+  database:
+    needs: changes
+    if: needs.changes.outputs.database == 'true'
+    runs-on: ubuntu-latest
+    env:
+      DB_URL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
+    steps:
+      - uses: actions/checkout@v7
+      - uses: supabase/setup-cli@v3
+        with:
+          version: ${{ env.SUPABASE_CLI_VERSION }}
+      # Sıfırdan yerel Supabase: migration + seed uygulanır. supabase_shim.sql KULLANILMAZ.
+      - run: supabase start
+      - name: RLS izolasyon testleri
+        run: psql "$DB_URL" -v ON_ERROR_STOP=1 -f supabase/tests/rls_isolation.test.sql
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: backend/pyproject.toml
+      - run: pip install -e ".[dev]"
+        working-directory: backend
+      - name: Procrastinate şeması
+        working-directory: backend
+        # Sahte değerler: yalnızca WorkerSettings'in yüklenmesi için; sır değil.
+        env:
+          DATABASE_URL_WORKER: ${{ env.DB_URL }}
+          SUPABASE_URL: http://127.0.0.1:54321
+          SUPABASE_ANON_KEY: test
+          SUPABASE_SERVICE_ROLE_KEY: test
+          KERTERIZ_MASTER_KEY: YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWE=
+        run: procrastinate --app=kerteriz.queue.app schema --apply
+      - name: db.py ve iş kuyruğu testleri
+        working-directory: backend
+        env:
+          TEST_DATABASE_URL: ${{ env.DB_URL }}
+          QUEUE_TEST_DATABASE_URL: ${{ env.DB_URL }}
+        run: pytest -q -rs
+      - if: always()
+        run: supabase stop --no-backup
+
+  # Branch korumasında zorunlu olan tek CI işi (secrets ile birlikte).
+  ci-ok:
+    if: always()
+    needs: [changes, contracts, backend, frontend, database]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Tüm işler başarılı ya da atlandı mı?
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "Sonuçlar: $RESULTS"
+          for r in $RESULTS; do
+            case "$r" in
+              success|skipped) ;;
+              *) echo "Başarısız iş var: $r"; exit 1 ;;
+            esac
+          done

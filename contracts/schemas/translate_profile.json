@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kerteriz.local/contracts/translate_profile.json",
+  "title": "translate_profile çıktısı",
+  "description": "Profil metinlerinin diğer dile çevirisi. Kullanıcı onaylamadan kaydedilmez.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["task", "target_language", "headline", "summary", "items"],
+  "properties": {
+    "task": { "const": "translate_profile" },
+    "target_language": { "$ref": "_defs.json#/$defs/lang" },
+    "headline": { "type": ["string", "null"], "maxLength": 200 },
+    "summary": { "type": ["string", "null"], "maxLength": 2000 },
+    "items": {
+      "type": "array",
+      "maxItems": 80,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["item_ref", "text"],
+        "properties": {
+          "item_ref": { "$ref": "_defs.json#/$defs/item_ref" },
+          "text": { "type": "string", "maxLength": 3000 }
+        }
+      }
+    }
+  }
+}

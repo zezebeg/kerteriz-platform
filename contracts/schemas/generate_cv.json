@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kerteriz.local/contracts/generate_cv.json",
+  "title": "generate_cv çıktısı",
+  "description": "İlana özel yapılandırılmış CV. Her içerik parçası en az bir profil öğesine (P#) dayanır; uygulama bu referanslardan source_map üretir ve var olmayan referansı reddeder. İletişim bilgileri LLM'e gönderilmez; uygulama çıktıya kendisi ekler.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["task", "language", "headline", "summary", "experience", "skills", "education", "certifications", "languages", "projects"],
+  "properties": {
+    "task": { "const": "generate_cv" },
+    "language": { "$ref": "_defs.json#/$defs/lang" },
+    "headline": { "$ref": "#/$defs/sourced_text" },
+    "summary": { "$ref": "#/$defs/sourced_text" },
+    "experience": {
+      "type": "array",
+      "maxItems": 15,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["item_ref", "title", "organization", "start", "end", "bullets"],
+        "properties": {
+          "item_ref": { "$ref": "_defs.json#/$defs/item_ref" },
+          "title": { "type": "string", "maxLength": 200 },
+          "organization": { "type": "string", "maxLength": 200 },
+          "start": { "anyOf": [{ "$ref": "_defs.json#/$defs/partial_date" }, { "type": "null" }] },
+          "end": { "anyOf": [{ "$ref": "_defs.json#/$defs/partial_date" }, { "type": "null" }], "description": "null = devam ediyor" },
+          "bullets": { "type": "array", "maxItems": 8, "items": { "$ref": "#/$defs/sourced_text" } }
+        }
+      }
+    },
+    "skills": {
+      "type": "array",
+      "maxItems": 40,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "sources"],
+        "properties": {
+          "name": { "$ref": "_defs.json#/$defs/skill" },
+          "sources": { "$ref": "#/$defs/sources" }
+        }
+      }
+    },
+    "education": { "$ref": "#/$defs/simple_entries" },
+    "certifications": { "$ref": "#/$defs/simple_entries" },
+    "languages": { "$ref": "#/$defs/simple_entries" },
+    "projects": { "$ref": "#/$defs/simple_entries" }
+  },
+  "$defs": {
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 10,
+      "uniqueItems": true,
+      "items": { "$ref": "_defs.json#/$defs/item_ref" }
+    },
+    "sourced_text": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text", "sources"],
+      "properties": {
+        "text": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "sources": { "$ref": "#/$defs/sources" }
+      }
+    },
+    "simple_entries": {
+      "type": "array",
+      "maxItems": 15,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["item_ref", "text"],
+        "properties": {
+          "item_ref": { "$ref": "_defs.json#/$defs/item_ref" },
+          "text": { "type": "string", "maxLength": 400 }
+        }
+      }
+    }
+  }
+}

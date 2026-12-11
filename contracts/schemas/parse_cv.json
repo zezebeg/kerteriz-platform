@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kerteriz.local/contracts/parse_cv.json",
+  "title": "parse_cv çıktısı",
+  "description": "Yüklenen CV metninden profil taslağı. Kullanıcı formda düzeltip onaylamadan kaydedilmez. İletişim alanları uygulamada şifrelenir.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["task", "language", "full_name", "headline", "summary", "contact", "items"],
+  "properties": {
+    "task": { "const": "parse_cv" },
+    "language": { "$ref": "_defs.json#/$defs/lang", "description": "CV'nin yazıldığı dil" },
+    "full_name": { "type": ["string", "null"], "maxLength": 200 },
+    "headline": { "type": ["string", "null"], "maxLength": 200 },
+    "summary": { "type": ["string", "null"], "maxLength": 2000 },
+    "contact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["email", "phone", "location", "links"],
+      "properties": {
+        "email": { "type": ["string", "null"], "maxLength": 200 },
+        "phone": { "type": ["string", "null"], "maxLength": 50 },
+        "location": { "type": ["string", "null"], "maxLength": 200 },
+        "links": { "type": "array", "maxItems": 10, "items": { "type": "string", "maxLength": 300 } }
+      }
+    },
+    "items": {
+      "type": "array",
+      "maxItems": 80,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["kind", "title", "organization", "start", "end", "text", "skills"],
+        "properties": {
+          "kind": { "type": "string", "enum": ["experience", "education", "skill", "certification", "language", "project"] },
+          "title": { "type": ["string", "null"], "maxLength": 200, "description": "Unvan / bölüm / sertifika adı / beceri adı / dil adı" },
+          "organization": { "type": ["string", "null"], "maxLength": 200, "description": "Şirket / okul / veren kurum" },
+          "start": { "anyOf": [{ "$ref": "_defs.json#/$defs/partial_date" }, { "type": "null" }] },
+          "end": { "anyOf": [{ "$ref": "_defs.json#/$defs/partial_date" }, { "type": "null" }] },
+          "text": { "type": ["string", "null"], "maxLength": 3000, "description": "Açıklama; CV'deki dilde, kelimesi kelimesine değil ama anlamı değiştirmeden" },
+          "skills": { "$ref": "_defs.json#/$defs/skills" }
+        }
+      }
+    }
+  }
+}

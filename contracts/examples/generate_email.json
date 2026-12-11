@@ -1,0 +1,7 @@
+{
+  "task": "generate_email",
+  "language": "tr",
+  "subject": "Network Security Engineer başvurusu hk.",
+  "body": "Merhaba,\n\nİlanınız için başvurumu iletiyorum; CV'm ektedir.\n\nSaygılarımla,\nAd Soyad",
+  "suggested_recipient": null
+}

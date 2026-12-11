@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kerteriz.local/contracts/generate_email.json",
+  "title": "generate_email çıktısı",
+  "description": "Kopyala-yapıştır mail taslağı. Uygulama mail göndermez.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["task", "language", "subject", "body", "suggested_recipient"],
+  "properties": {
+    "task": { "const": "generate_email" },
+    "language": { "$ref": "_defs.json#/$defs/lang" },
+    "subject": { "type": "string", "minLength": 3, "maxLength": 150 },
+    "body": { "type": "string", "minLength": 50, "maxLength": 2500 },
+    "suggested_recipient": {
+      "type": ["string", "null"],
+      "maxLength": 200,
+      "description": "Yalnızca ilan metninde açıkça geçen adres; yoksa null. Asla tahmin edilmez."
+    }
+  }
+}
